@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OIS 排班提醒机器人管理面板 - 基于NapCat的QQ群值班排班管理系统">
+  <title>OIS 排班提醒机器人</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- 背景装饰 -->
+  <div class="bg-gradient"></div>
+  <div class="bg-grid"></div>
+
+  <!-- 主容器 -->
+  <div class="app-container">
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">📋</div>
+          <div class="logo-text">
+            <h1>OIS 排班</h1>
+            <span class="logo-subtitle">Notice Bot</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-tab="schedule" id="nav-schedule">
+          <span class="nav-icon">📅</span>
+          <span class="nav-label">排班管理</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="templates" id="nav-templates">
+          <span class="nav-icon">📝</span>
+          <span class="nav-label">消息模板</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="settings" id="nav-settings">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">系统设置</span>
+        </a>
+      </nav>
+
+      <!-- 群成员列表 (可拖拽) -->
+      <div class="sidebar-members" id="sidebar-members">
+        <div class="members-header">
+          <h3>群成员</h3>
+          <button class="btn-icon" id="btn-sync-members" title="同步群成员">🔄</button>
+        </div>
+        <div class="members-search">
+          <input type="text" placeholder="搜索成员..." id="member-search" autocomplete="off">
+        </div>
+        <div class="members-list" id="members-list">
+          <div class="empty-state">
+            <span class="empty-icon">👥</span>
+            <p>暂无成员数据</p>
+            <p class="empty-hint">请先在设置中配置群号<br>然后点击上方刷新按钮同步</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="connection-status" id="connection-status">
+          <span class="status-dot offline"></span>
+          <span class="status-text">未连接</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- ==================== 排班管理 Tab ==================== -->
+      <div class="tab-content active" id="tab-schedule">
+        <div class="content-header">
+          <div>
+            <h2>排班管理</h2>
+            <p class="header-desc">拖拽群成员到班次中，或点击班次勾选成员</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-add-shift">
+              <span>➕</span> 新建班次
+            </button>
+          </div>
+        </div>
+
+        <!-- 周视图排班表 -->
+        <div class="schedule-grid-wrapper">
+          <div class="schedule-grid" id="schedule-grid">
+            <!-- 表头 -->
+            <div class="grid-header">
+              <div class="grid-corner"></div>
+              <div class="grid-day" data-day="1">周一</div>
+              <div class="grid-day" data-day="2">周二</div>
+              <div class="grid-day" data-day="3">周三</div>
+              <div class="grid-day" data-day="4">周四</div>
+              <div class="grid-day" data-day="5">周五</div>
+              <div class="grid-day" data-day="6">周六</div>
+              <div class="grid-day" data-day="0">周日</div>
+            </div>
+            <!-- 排班内容由 JS 渲染 -->
+            <div class="grid-body" id="grid-body">
+              <div class="loading-state">
+                <div class="spinner"></div>
+                <p>加载排班数据...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 模板管理 Tab ==================== -->
+      <div class="tab-content" id="tab-templates">
+        <div class="content-header">
+          <div>
+            <h2>消息模板</h2>
+            <p class="header-desc">管理提醒消息模板，支持变量替换</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-add-template">
+              <span>➕</span> 新建模板
+            </button>
+          </div>
+        </div>
+
+        <div class="template-variables-info">
+          <div class="info-card glass">
+            <h4>可用变量</h4>
+            <div class="variable-tags">
+              <span class="tag" data-var="{member}">{member} <small>成员名</small></span>
+              <span class="tag" data-var="{shift_name}">{shift_name} <small>班次名</small></span>
+              <span class="tag" data-var="{start_time}">{start_time} <small>开始时间</small></span>
+              <span class="tag" data-var="{end_time}">{end_time} <small>结束时间</small></span>
+              <span class="tag" data-var="{date}">{date} <small>日期</small></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="templates-grid" id="templates-grid">
+          <div class="loading-state">
+            <div class="spinner"></div>
+            <p>加载模板数据...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 设置 Tab ==================== -->
+      <div class="tab-content" id="tab-settings">
+        <div class="content-header">
+          <div>
+            <h2>系统设置</h2>
+            <p class="header-desc">配置 NapCat 连接与群信息</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card glass">
+            <div class="settings-card-header">
+              <span class="settings-icon">🤖</span>
+              <h3>NapCat 连接</h3>
+            </div>
+            <div class="settings-form">
+              <div class="form-group">
+                <label for="setting-napcat-url">API 地址</label>
+                <input type="url" id="setting-napcat-url" placeholder="http://127.0.0.1:3000" class="input">
+              </div>
+              <div class="form-group">
+                <label for="setting-napcat-token">Access Token</label>
+                <input type="password" id="setting-napcat-token" placeholder="留空则不使用鉴权" class="input">
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-secondary" id="btn-test-connection">
+                  🔍 测试连接
+                </button>
+                <span class="test-result" id="test-result"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-card glass">
+            <div class="settings-card-header">
+              <span class="settings-icon">👥</span>
+              <h3>群组配置</h3>
+            </div>
+            <div class="settings-form">
+              <div class="form-group">
+                <label for="setting-group-id">群号</label>
+                <input type="text" id="setting-group-id" placeholder="输入QQ群号" class="input">
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" id="btn-save-settings">
+                  💾 保存设置
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 弹窗：新建/编辑班次 ==================== -->
+  <div class="modal-overlay" id="modal-shift">
+    <div class="modal glass">
+      <div class="modal-header">
+        <h3 id="modal-shift-title">新建班次</h3>
+        <button class="btn-close" id="modal-shift-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="shift-edit-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="shift-name">班次名称</label>
+            <input type="text" id="shift-name" class="input" placeholder="如：早班、晚班">
+          </div>
+          <div class="form-group">
+            <label for="shift-color">颜色</label>
+            <input type="color" id="shift-color" class="input-color" value="#6366f1">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="shift-day">星期</label>
+            <select id="shift-day" class="input">
+              <option value="1">周一</option>
+              <option value="2">周二</option>
+              <option value="3">周三</option>
+              <option value="4">周四</option>
+              <option value="5">周五</option>
+              <option value="6">周六</option>
+              <option value="0">周日</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="shift-remind">提前提醒(分钟)</label>
+            <input type="number" id="shift-remind" class="input" value="30" min="0" max="1440">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="shift-start">开始时间</label>
+            <input type="time" id="shift-start" class="input" value="08:00">
+          </div>
+          <div class="form-group">
+            <label for="shift-end">结束时间</label>
+            <input type="time" id="shift-end" class="input" value="12:00">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="shift-template">消息模板</label>
+          <select id="shift-template" class="input">
+            <option value="">使用默认模板</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-shift-cancel">取消</button>
+        <button class="btn btn-primary" id="modal-shift-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：分配成员 ==================== -->
+  <div class="modal-overlay" id="modal-assign">
+    <div class="modal glass modal-wide">
+      <div class="modal-header">
+        <h3 id="modal-assign-title">分配成员</h3>
+        <button class="btn-close" id="modal-assign-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="assign-shift-id">
+        <div class="assign-search">
+          <input type="text" id="assign-search" class="input" placeholder="搜索成员..." autocomplete="off">
+        </div>
+        <div class="assign-members-grid" id="assign-members-grid">
+          <!-- 成员勾选卡片由 JS 渲染 -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-assign-cancel">取消</button>
+        <button class="btn btn-primary" id="modal-assign-save">确认分配</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗：新建/编辑模板 ==================== -->
+  <div class="modal-overlay" id="modal-template">
+    <div class="modal glass modal-wide">
+      <div class="modal-header">
+        <h3 id="modal-template-title">新建模板</h3>
+        <button class="btn-close" id="modal-template-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="template-edit-id">
+        <div class="form-group">
+          <label for="template-name">模板名称</label>
+          <input type="text" id="template-name" class="input" placeholder="如：标准提醒、紧急通知">
+        </div>
+        <div class="template-editor-row">
+          <div class="template-edit-pane">
+            <label>模板内容</label>
+            <textarea id="template-content" class="input textarea" rows="10" placeholder="输入模板内容，使用 {member} {shift_name} 等变量..."></textarea>
+          </div>
+          <div class="template-preview-pane">
+            <label>预览效果</label>
+            <div class="template-preview" id="template-preview">
+              <p class="empty-hint">编辑内容后将在此显示预览</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-template-cancel">取消</button>
+        <button class="btn btn-primary" id="modal-template-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/schedule.js"></script>
+  <script src="/js/templates.js"></script>
+</body>
+</html>

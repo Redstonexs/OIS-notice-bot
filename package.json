@@ -1,0 +1,16 @@
+{
+  "name": "ois-notice-bot",
+  "version": "1.0.0",
+  "description": "NapCat QQ群排班提醒机器人",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "better-sqlite3": "^11.6.0",
+    "node-cron": "^3.0.3",
+    "axios": "^1.7.7"
+  }
+}
