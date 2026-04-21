@@ -26,8 +26,8 @@ function renderScheduleGrid() {
           <div class="grid-cell" data-day="${day}"
                ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"
                ondrop="handleDrop(event, ${day})">
-            <button class="grid-cell-add" onclick="openShiftModal(${day})" style="opacity:1">
-              ➕ 添加班次
+            <button class="grid-cell-add" onclick="openShiftModal(${day})" style="opacity:1" title="添加班次">
+              +
             </button>
           </div>
         `
@@ -51,8 +51,8 @@ function renderScheduleGrid() {
                ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"
                ondrop="handleDrop(event, ${day})">
             ${cellShifts.map((s) => renderShiftCard(s)).join('')}
-            <button class="grid-cell-add" onclick="openShiftModal(${day}, '${time}')">
-              ➕ 添加
+            <button class="grid-cell-add" onclick="openShiftModal(${day}, '${time}')" title="添加班次">
+              +
             </button>
           </div>
         `;
